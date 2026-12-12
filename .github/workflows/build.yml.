@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "26.3", api: "0.165.0+26.3" }
+          - { mc: "26.4", api: "0.169.3+26.4" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o vfx-mod-source.zip
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 9.8.0 }
+      - run: gradle build -Pmc=${{ matrix.mc }} -Pfabric_api=${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vfx-${{ matrix.mc }}
+          path: build/libs/*.jar
